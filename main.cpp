@@ -7,6 +7,7 @@
 #include "Point.h"
 #include "Image.h"
 #include "Camera.h"
+#include <ctime>
 using namespace std;
 
 vector<Triangle> parseObj(string filename, const Material& m){
@@ -49,16 +50,14 @@ int main(){
     // Triangle s3 = Triangle(Point(0,0,3), Point(.5,1,3), Point(1,0,3), RED);
     // shapes.push_back(&s3);
 
-    vector<Triangle> tris = parseObj("eevee.obj", BROWN);
-    cout << tris.size();
+    vector<Triangle> tris = parseObj("assets/eevee.obj", BROWN);
     for (const Triangle& t : tris) {
-        // cout << "hi";
         shapes.push_back(new Triangle(t)); // OK: heap allocation
     }
 
     vector<Light*> lights;
-    Light l1 = Light(Point(100,100,-100), .8);
-    Light l2 = Light(Point(-100,100,-100), .2);
+    Light l1 = Light(Point(100,100,-100), Color(0,0,1));
+    Light l2 = Light(Point(-100,100,-100), Color(1,0,0));
     lights.push_back(&l1);
     lights.push_back(&l2);
     // Light l2 = Light(Point(-1,-1,5));
@@ -66,10 +65,10 @@ int main(){
 
     shapes.push_back(new Plane(Point(1,10,0),Point(0,10,1),Point(1,10,1), WHITE));
 
-    int WIDTH = 1000;
+    int WIDTH = 800;
     Image img = cam.render(WIDTH,(WIDTH*(9.0/16.0)),M_PI/3, shapes, lights);
 
-    img.saveImage("hello.png");
+    img.saveImage("out/" + std::to_string(std::time(nullptr)) + ".png");
 
     for (Shape* s : shapes)
         delete s;

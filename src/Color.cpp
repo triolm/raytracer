@@ -6,9 +6,14 @@ double Color::getR() const { return getX(); }
 double Color::getG() const { return getY(); }
 double Color::getB() const { return getZ(); }
 
-Color Color::scale(double scalar) const {
+Color Color::operator*(double scalar) const {
     return Color(getX() * scalar, getY() * scalar, getZ() * scalar);
 }
+
+Color Color::operator*(Color other) const {
+    return Color(getX() * other.getX(), getY() * other.getY(), getZ() * other.getZ());
+}
+
 
 Color Color::operator+(const Color& c) const {
     return Color(getR() + c.getR(), getG() + c.getG(), getB() + c.getB());

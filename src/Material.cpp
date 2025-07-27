@@ -31,39 +31,38 @@ const bool Material::isBlocked(const Ray& intersection, const Light* l, const st
 }
 
 Color Lambert::renderColor(const Ray& intersection, const std::vector<Light*>& lights, const std::vector<Shape*>& shapes, const Point& eye) const {
-    Color out = getBaseColor().scale(AMBIENT_LIGHT);
+    Color out = getBaseColor() * AMBIENT_LIGHT;
     for (const Light* l : lights) {
         if(isBlocked(intersection, l, shapes)) continue;
         double scalar = l->getAngle(intersection);
         if (scalar <= 0) continue;
-        out = out + getBaseColor().scale(scalar).scale(l->getIntensity());
+        out = out + getBaseColor() * scalar* l->getColor();
     }
     return out;
 }
 
 Color Phong::renderColor(const Ray& intersection, const std::vector<Light*>& lights, const std::vector<Shape*>& shapes, const Point& eye) const {
-    Color out = getBaseColor().scale(AMBIENT_LIGHT);
+    Color out = getBaseColor() * AMBIENT_LIGHT;
     for (const Light* l : lights) {
         double scalar = l->getAngle(intersection);
         if (scalar <= 0) continue;
-        out = out + getBaseColor().scale(scalar).scale(l->getIntensity());
+        out = out + getBaseColor() * scalar* l->getColor();
 
         Vector LDir = l->getPosition() - intersection.getPoint();
         LDir = LDir.normalize();
         Vector N = intersection.getVector().normalize();
         Vector R = (N * 2.0 * N.dot(LDir)) - LDir;
         double spec = std::max(0.0, R.dot((eye - intersection.getPoint()).normalize()));
-        // std::cout << spec << " ";
-        out = out + Color(1, 1, 1).scale(pow(spec, 10)).scale(l->getIntensity()).scale(.4);
+        out = out + Color(1, 1, 1) * pow(spec, 10) * l->getColor() * .4;
     }
     return out;
 }
 Color Blinn::renderColor(const Ray& intersection, const std::vector<Light*>& lights, const std::vector<Shape*>& shapes, const Point& eye) const {
-    Color out = getBaseColor().scale(AMBIENT_LIGHT);
+    Color out = getBaseColor() * AMBIENT_LIGHT;
     for (const Light* l : lights) {
         double scalar = l->getAngle(intersection);
         if (scalar <= 0) continue;
-        out = out + getBaseColor().scale(scalar).scale(l->getIntensity() + AMBIENT_LIGHT);
+        out = out + getBaseColor() * scalar* l->getColor();
 
         Vector LDir = l->getPosition() - intersection.getPoint();
         LDir = LDir.normalize();
@@ -72,8 +71,7 @@ Color Blinn::renderColor(const Ray& intersection, const std::vector<Light*>& lig
         Vector V = (eye - intersection.getPoint()).normalize();
         Vector H = (LDir + V).normalize();
         double spec = std::max(0.0, N.dot(H));
-        // std::cout << spec << " ";
-        out = out + Color(1, 1, 1).scale(pow(spec, 20)).scale(l->getIntensity()).scale(.5);
+        out = out + Color(1, 1, 1) * pow(spec, 20) * l->getColor() * .5;
     }
     return out;
 }

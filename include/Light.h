@@ -1,17 +1,18 @@
 #pragma once
 
 #include "Point.h"
+#include "Color.h"
 class Ray;
 
 class Light{
     private:
     Point position;
-    double intensity;
+    Color color;
     public:
-    Light(const Point& position, double intensity);
+    Light(const Point& position, Color color);
     
     double getAngle(const Ray& intersection) const;
     const Point& getPosition() const;
-    double getIntensity() const;
+    Color getColor() const;
 };
 

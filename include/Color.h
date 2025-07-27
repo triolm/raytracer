@@ -10,7 +10,8 @@ public:
     double getG() const;
     double getB() const;
 
-    Color scale(double scalar) const;
+    Color operator*(double scalar) const;
+    Color operator*(Color other) const;
 
     Color operator+(const Color& c) const;
 };

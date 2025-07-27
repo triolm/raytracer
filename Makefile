@@ -2,19 +2,21 @@ CXX = g++
 CXXFLAGS = -std=c++17 -Iinclude -Wall
 
 SRC = $(wildcard src/*.cpp)
-OBJ = $(SRC:.cpp=.o)
-TARGET = myproject
+OBJ = $(patsubst src/%.cpp, build/%.o, $(SRC))
+TARGET = bin
 
 all: $(TARGET)
 
-$(TARGET): main.o $(OBJ)
+$(TARGET): build/main.o $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-main.o: main.cpp
+build/%.o: src/%.cpp
+	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-%.o: src/%.cpp
+build/main.o: main.cpp
+	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(TARGET) *.o src/*.o
+	rm -rf build $(TARGET)
