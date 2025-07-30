@@ -36,11 +36,12 @@ vector<Triangle> parseObj(string filename, const Material& m){
 
 
 int main(){
-    Blinn TURQOISE = Blinn(Color(0,.7,.7));
+    Blinn TURQOISE = Blinn(Color(0,.7,.5));
     Blinn BROWN = Blinn(Color(181.0/255.0,135.0/255.0,74.0/255.0));
-    Lambert WHITE = Lambert(Color(1,1,1));
+    MirrorPhong GRAY = MirrorPhong(Color(.3,.3,.3),.4,.1);
+    MirrorPhong RED = MirrorPhong(Color(.8,.2,.2),1,.1);
 
-    Camera cam = Camera(Point(0,35,-150), Vector(0,0,1));
+    Camera cam = Camera(Point(0,30,-150), Vector(0,0,1));
     vector<Shape*> shapes;
 
     // Sphere s1 = Sphere(Point(0,0,5), .5, GREEN);
@@ -50,23 +51,24 @@ int main(){
     // Triangle s3 = Triangle(Point(0,0,3), Point(.5,1,3), Point(1,0,3), RED);
     // shapes.push_back(&s3);
 
-    vector<Triangle> tris = parseObj("assets/eevee.obj", BROWN);
+    vector<Triangle> tris = parseObj("assets/tinker.obj", TURQOISE);
     for (const Triangle& t : tris) {
         shapes.push_back(new Triangle(t)); // OK: heap allocation
     }
 
     vector<Light*> lights;
-    Light l1 = Light(Point(100,100,-100), Color(0,0,1));
-    Light l2 = Light(Point(-100,100,-100), Color(1,0,0));
+    Bulb l1 = Bulb(Point(100,100,-100), Color(.7,.7,1),10);
     lights.push_back(&l1);
+    Light l2 = Light(Point(0,35,-150), Color(.3,.3,.3));
     lights.push_back(&l2);
     // Light l2 = Light(Point(-1,-1,5));
     // lights.push_back(&l2);
 
-    shapes.push_back(new Plane(Point(1,10,0),Point(0,10,1),Point(1,10,1), WHITE));
+    shapes.push_back(new Plane(Point(1,10,0),Point(0,10,1),Point(1,10,1), GRAY));
+    shapes.push_back(new Sphere(Point(40,20,20),10, RED));
 
-    int WIDTH = 800;
-    Image img = cam.render(WIDTH,(WIDTH*(9.0/16.0)),M_PI/3, shapes, lights);
+    int WIDTH = 1000;
+    Image img = cam.render(WIDTH,(WIDTH*(9.0/16.0)),M_PI/3, 4, shapes, lights);
 
     img.saveImage("out/" + std::to_string(std::time(nullptr)) + ".png");
 
@@ -74,4 +76,4 @@ int main(){
         delete s;
 
 }
-
+//10:46
